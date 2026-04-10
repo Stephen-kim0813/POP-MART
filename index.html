@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>POP MART Global Portfolio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,500;9..40,700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0C0C0F;
+    --surface: #16161A;
+    --surface2: #1E1E24;
+    --border: #2A2A32;
+    --text: #EAEAF0;
+    --text2: #9494A0;
+    --accent: #FF4D6A;
+    --accent2: #FF8C42;
+    --green: #3DDC84;
+    --blue: #4DA6FF;
+    --yellow: #FFD93D;
+    --purple: #B57BFF;
+    --cyan: #4DE8D5;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dashboard { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+
+  /* ── Header ── */
+  .header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .header-logo {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .header h1 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+  .header p { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+  /* ── KPI Scroll ── */
+  .kpi-scroll {
+    display: flex; gap: 10px;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 4px 0 14px;
+    margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .kpi-scroll::-webkit-scrollbar { display: none; }
+  .kpi-card {
+    flex: 0 0 auto;
+    width: 130px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    scroll-snap-align: start;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card .kpi-label {
+    font-size: 10px; color: var(--text2); text-transform: uppercase;
+    letter-spacing: 0.8px; font-weight: 500; margin-bottom: 6px;
+  }
+  .kpi-card .kpi-value {
+    font-size: 26px; font-weight: 700; letter-spacing: -1px;
+    font-family: 'Space Mono', monospace;
+  }
+  .kpi-card .kpi-sub { font-size: 10px; color: var(--text2); margin-top: 3px; }
+  .kpi-card::after {
+    content: ''; position: absolute; top: -10px; right: -10px;
+    width: 60px; height: 60px; border-radius: 50%;
+    filter: blur(30px); opacity: 0.2;
+  }
+  .kpi-card:nth-child(1)::after { background: var(--accent); }
+  .kpi-card:nth-child(2)::after { background: var(--blue); }
+  .kpi-card:nth-child(3)::after { background: var(--green); }
+  .kpi-card:nth-child(4)::after { background: var(--cyan); }
+  .kpi-card:nth-child(5)::after { background: var(--yellow); }
+
+  /* ── Section ── */
+  .section { margin-bottom: 20px; }
+  .section-title {
+    font-size: 14px; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 2px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  /* ── Region Chips ── */
+  .region-scroll {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .region-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 500;
+    transition: border-color 0.15s;
+  }
+  .region-chip:active { border-color: var(--accent); }
+  .region-chip .flag { font-size: 18px; }
+  .region-chip .rinfo { line-height: 1.3; }
+  .region-chip .rcountry { font-size: 11px; font-weight: 600; }
+  .region-chip .rcity { font-size: 10px; color: var(--text2); }
+
+  /* ── Charts ── */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+  }
+  .chart-card h3 {
+    font-size: 13px; font-weight: 600; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* Bar chart */
+  .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { width: 70px; font-size: 11px; color: var(--text2); text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 26px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; border-radius: 6px;
+    display: flex; align-items: center; padding-left: 8px;
+    font-size: 10px; font-weight: 600; color: #fff;
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Donut */
+  .donut-wrapper { display: flex; align-items: center; gap: 24px; justify-content: center; }
+  .donut-svg { width: 110px; height: 110px; flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0; }
+  .legend-count { color: var(--text2); margin-left: 2px; font-family: 'Space Mono', monospace; font-size: 11px; }
+
+  /* ── Tabs + Cards (mobile table replacement) ── */
+  .tab-bar {
+    display: flex; gap: 6px;
+    overflow-x: auto; scrollbar-width: none;
+    padding-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab-btn:active { transform: scale(0.96); }
+
+  /* Project cards */
+  .project-list { display: flex; flex-direction: column; gap: 10px; }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    transition: border-color 0.15s;
+  }
+  .project-card:active { border-color: #3a3a44; }
+
+  .pc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .pc-location { display: flex; align-items: center; gap: 8px; }
+  .pc-flag { font-size: 22px; }
+  .pc-country { font-size: 13px; font-weight: 600; }
+  .pc-city { font-size: 11px; color: var(--text2); }
+
+  .status-tag {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 10px; font-weight: 600; white-space: nowrap;
+  }
+  .status-waiting { background: rgba(255,217,61,0.15); color: var(--yellow); }
+  .status-sent { background: rgba(77,166,255,0.15); color: var(--blue); }
+  .status-progress { background: rgba(61,220,132,0.15); color: var(--green); }
+  .status-new { background: rgba(181,123,255,0.15); color: var(--purple); }
+
+  .pc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+  }
+  .pc-field-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+  .pc-field-value { font-size: 12px; font-weight: 500; margin-top: 1px; }
+  .pc-field-value.mono { font-family: 'Space Mono', monospace; font-size: 11px; }
+
+  .type-tag {
+    display: inline-block; padding: 2px 8px;
+    border-radius: 4px; font-size: 10px; font-weight: 500;
+  }
+  .type-office { background: rgba(77,166,255,0.12); color: var(--blue); }
+  .type-serviced { background: rgba(77,232,213,0.12); color: var(--cyan); }
+
+  .pc-broker {
+    display: flex; align-items: center; gap: 10px;
+    padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .broker-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .broker-name { font-size: 12px; font-weight: 600; }
+  .broker-email { font-size: 10px; color: var(--text2); word-break: break-all; }
+
+  .pc-status-text {
+    font-size: 11px; color: var(--text2); margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--surface2);
+    border-radius: 8px;
+    line-height: 1.5;
+  }
+  .pc-status-text::before { content: "📌 "; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; padding: 24px 0 8px;
+    font-size: 10px; color: var(--text2);
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim { animation: fadeIn 0.4s ease forwards; opacity: 0; }
+  .d1 { animation-delay: 0.05s; }
+  .d2 { animation-delay: 0.1s; }
+  .d3 { animation-delay: 0.15s; }
+  .d4 { animation-delay: 0.2s; }
+  .d5 { animation-delay: 0.25s; }
+
+  /* ── Desktop: wider layout ── */
+  @media (min-width: 768px) {
+    .dashboard { max-width: 900px; padding: 28px 24px 48px; }
+    .kpi-scroll { flex-wrap: wrap; overflow: visible; }
+    .kpi-card { width: calc(20% - 8px); min-width: 150px; }
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .charts-row .chart-card { margin-bottom: 0; }
+    .project-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .region-scroll { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="header anim d1">
+    <div class="header-logo">PM</div>
+    <div>
+      <h1>POP MART Global Portfolio</h1>
+      <p>全球租赁项目跟踪 · JLL Advisory</p>
+    </div>
+  </div>
+
+  <!-- KPI Scroll -->
+  <div class="kpi-scroll anim d2">
+    <div class="kpi-card">
+      <div class="kpi-label">覆盖国家</div>
+      <div class="kpi-value">11</div>
+      <div class="kpi-sub">Countries</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">13</div>
+      <div class="kpi-label" style="margin-top:4px">项目总数</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" style="color:var(--blue)">7</div>
+      <div class="kpi-label" style="margin-top:4px">传统办公</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" style="color:var(--cyan)">6</div>
+      <div class="kpi-label" style="margin-top:4px">服务式办公</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" style="color:var(--accent2);font-size:22px">3,200</div>
+      <div class="kpi-label" style="margin-top:4px">SQM 需求</div>
+    </div>
+  </div>
+
+  <!-- Regions -->
+  <div class="section anim d3">
+    <div class="section-title"><span class="dot" style="background:var(--accent)"></span>覆盖区域</div>
+    <div class="region-scroll" id="regionGrid"></div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-row anim d3">
+    <div class="chart-card">
+      <h3><span class="dot" style="background:var(--blue)"></span>面积需求对比 (sqm)</h3>
+      <div class="bar-chart" id="sizeChart"></div>
+    </div>
+    <div class="chart-card">
+      <h3><span class="dot" style="background:var(--green)"></span>状态分布</h3>
+      <div class="donut-wrapper" id="donutArea"></div>
+    </div>
+  </div>
+
+  <!-- Project List -->
+  <div class="section anim d4" style="margin-top:20px;">
+    <div class="section-title"><span class="dot" style="background:var(--yellow)"></span>项目详情</div>
+    <div class="tab-bar" id="tabBar"></div>
+    <div class="project-list" id="projectList"></div>
+  </div>
+
+  <div class="footer">POP MART Global · JLL Advisory · Confidential</div>
+</div>
+
+<script>
+const DATA = [
+  { country:"美国", countryEn:"United States", city:"Los Angeles", flag:"🇺🇸", broker:"Mac", email:"Mac.burridge@jll.com", date:"2025-09-05", type:"office", size:"500 sqm", fee:"0.3", status:"waiting", statusText:"等待客户反馈", appointed:"✓" },
+  { country:"美国", countryEn:"United States", city:"New York", flag:"🇺🇸", broker:"Goldman", email:"Dana.goldman@jll.com", date:"2025-09-19", type:"serviced", size:"10 pax", fee:"/", status:"waiting", statusText:"看房完成，等待客户当地团队回复", appointed:"✓" },
+  { country:"阿联酋", countryEn:"UAE", city:"Dubai", flag:"🇦🇪", broker:"Ilona", email:"Ilona.Holoborodkl@jll.com", date:"2025-08-20", type:"office", size:"300 sqm", fee:"/", status:"waiting", statusText:"等待客户反馈", appointed:"✓" },
+  { country:"香港", countryEn:"Hong Kong", city:"Hong Kong", flag:"🇭🇰", broker:"David", email:"David.wong@jll.com", date:"2025-09-04", type:"office", size:"300 sqm", fee:"0.3", status:"sent", statusText:"财务分析已发送，等待客户回复", appointed:"✓" },
+  { country:"泰国", countryEn:"Thailand", city:"Bangkok", flag:"🇹🇭", broker:"Orrapun", email:"Orrapun.cha@jll.com", date:"2025-08-26", type:"serviced", size:"15-20 pax", fee:"/", status:"sent", statusText:"RFP 已发送，等待客户回复", appointed:"✓" },
+  { country:"马来西亚", countryEn:"Malaysia", city:"Kuala Lumpur", flag:"🇲🇾", broker:"Laili", email:"Laili.chin@jll.com", date:"2025-08-21", type:"office", size:"500 sqm", fee:"0.3", status:"sent", statusText:"方案及相关文件已发送，等待回复", appointed:"✓" },
+  { country:"菲律宾", countryEn:"Philippines", city:"Taguig", flag:"🇵🇭", broker:"Denise", email:"Denise.Alvarez@jll.com", date:"2025-09-18", type:"office", size:"200 sqm", fee:"/", status:"sent", statusText:"文件已发送，等待客户回复", appointed:"✓" },
+  { country:"新加坡", countryEn:"Singapore", city:"Singapore", flag:"🇸🇬", broker:"Zoe Ho", email:"Zoe.ho@jll.com", date:"2025-09-12", type:"office", size:"1,100 sqm", fee:"-", status:"progress", statusText:"需跟进提前终止计算，已安排会议", appointed:"-" },
+  { country:"德国", countryEn:"Germany", city:"Berlin", flag:"🇩🇪", broker:"Jan / Tanja", email:"jan.huebler@jll.com", date:"2025-09-18", type:"serviced", size:"20-25 pax", fee:"/", status:"new", statusText:"初始阶段", appointed:"-" },
+  { country:"丹麦", countryEn:"Denmark", city:"Copenhagen", flag:"🇩🇰", broker:"Bahar (3rd Party)", email:"bahar@newsec.dk", date:"2025-09-05", type:"serviced", size:"6-8 pax", fee:"0.3", status:"new", statusText:"初始阶段", appointed:"-" },
+  { country:"奥地利", countryEn:"Austria", city:"Vienna", flag:"🇦🇹", broker:"Evans (3rd Party)", email:"Evans@modesta.at", date:"2025-09-02", type:"serviced", size:"4-6 pax", fee:"/", status:"new", statusText:"初始阶段", appointed:"-" },
+  { country:"越南", countryEn:"Vietnam", city:"Nam Dinh", flag:"🇻🇳", broker:"HongVan", email:"HongVan.Nguyen@jll.com", date:"2025-07-30", type:"office", size:"300 sqm", fee:"/", status:"new", statusText:"初始阶段", appointed:"-" },
+  { country:"越南", countryEn:"Vietnam", city:"HCMC", flag:"🇻🇳", broker:"Linh", email:"Vo.Linh@jll.com", date:"2026-01-01", type:"office", size:"-", fee:"-", status:"new", statusText:"新增项目", appointed:"-" }
+];
+
+const statusLabels = { waiting:"等待反馈", sent:"已发方案", progress:"推进中", new:"初始阶段" };
+const statusClasses = { waiting:"status-waiting", sent:"status-sent", progress:"status-progress", new:"status-new" };
+const donutColors = { waiting:"#FFD93D", sent:"#4DA6FF", progress:"#3DDC84", new:"#B57BFF" };
+const avatarColors = ["#FF4D6A","#4DA6FF","#3DDC84","#FF8C42","#B57BFF","#4DE8D5","#FFD93D","#FF6B9D","#7B8CFF","#FF9671","#67C7EB","#E8A87C","#C38D9E"];
+const barColors = ["var(--accent)","var(--blue)","var(--green)","var(--yellow)","var(--cyan)","var(--purple)","var(--accent2)"];
+
+// ── Regions ──
+const regionGrid = document.getElementById('regionGrid');
+const seen = new Set();
+DATA.forEach(d => {
+  const key = d.country + d.city;
+  if (seen.has(key)) return;
+  seen.add(key);
+  regionGrid.innerHTML += `<div class="region-chip"><span class="flag">${d.flag}</span><div class="rinfo"><div class="rcountry">${d.country}</div><div class="rcity">${d.city}</div></div></div>`;
+});
+
+// ── Bar chart ──
+const sizeData = [
+  { label:"新加坡", val:1100 }, { label:"洛杉矶", val:500 },
+  { label:"吉隆坡", val:500 }, { label:"迪拜", val:300 },
+  { label:"香港", val:300 }, { label:"南定", val:300 }, { label:"达义", val:200 },
+];
+const maxVal = 1100;
+const sizeChart = document.getElementById('sizeChart');
+sizeData.forEach((d, i) => {
+  const pct = (d.val / maxVal * 100).toFixed(0);
+  sizeChart.innerHTML += `<div class="bar-row"><div class="bar-label">${d.label}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${barColors[i]}">${d.val}</div></div></div>`;
+});
+
+// ── Donut ──
+const statusCounts = {};
+DATA.forEach(d => { statusCounts[d.status] = (statusCounts[d.status] || 0) + 1; });
+const total = DATA.length;
+const donutArea = document.getElementById('donutArea');
+let segments = '', legendHtml = '', offset = 0;
+Object.entries(statusCounts).forEach(([key, count]) => {
+  const pct = count / total * 100;
+  const dash = pct * 2.83;
+  segments += `<circle cx="50" cy="50" r="45" fill="none" stroke="${donutColors[key]}" stroke-width="10" stroke-dasharray="${dash} 283" stroke-dashoffset="${-offset * 2.83}" transform="rotate(-90 50 50)" opacity="0.85" stroke-linecap="round"/>`;
+  offset += pct;
+  legendHtml += `<div class="legend-item"><div class="legend-dot" style="background:${donutColors[key]}"></div>${statusLabels[key]} <span class="legend-count">${count}</span></div>`;
+});
+donutArea.innerHTML = `<svg class="donut-svg" viewBox="0 0 100 100">${segments}<text x="50" y="48" text-anchor="middle" fill="var(--text)" font-family="Space Mono" font-size="18" font-weight="700">${total}</text><text x="50" y="60" text-anchor="middle" fill="var(--text2)" font-size="6">项目</text></svg><div class="donut-legend">${legendHtml}</div>`;
+
+// ── Tabs ──
+const tabs = [{ key:"all", label:"全部" }, { key:"waiting", label:"等待反馈" }, { key:"sent", label:"已发方案" }, { key:"progress", label:"推进中" }, { key:"new", label:"初始阶段" }];
+const tabBar = document.getElementById('tabBar');
+tabs.forEach(t => {
+  tabBar.innerHTML += `<button class="tab-btn ${t.key==='all'?'active':''}" data-f="${t.key}">${t.label}</button>`;
+});
+
+// ── Render Project Cards ──
+function renderCards(filter) {
+  const list = document.getElementById('projectList');
+  list.innerHTML = '';
+  const items = filter === 'all' ? DATA : DATA.filter(d => d.status === filter);
+  items.forEach((d, i) => {
+    const color = avatarColors[i % avatarColors.length];
+    const typeClass = d.type === 'office' ? 'type-office' : 'type-serviced';
+    const typeLabel = d.type === 'office' ? '传统办公' : '服务式办公';
+    list.innerHTML += `
+    <div class="project-card">
+      <div class="pc-top">
+        <div class="pc-location">
+          <span class="pc-flag">${d.flag}</span>
+          <div>
+            <div class="pc-country">${d.country}</div>
+            <div class="pc-city">${d.city}</div>
+          </div>
+        </div>
+        <span class="status-tag ${statusClasses[d.status]}">${statusLabels[d.status]}</span>
+      </div>
+      <div class="pc-grid">
+        <div><div class="pc-field-label">类型</div><div class="pc-field-value"><span class="type-tag ${typeClass}">${typeLabel}</span></div></div>
+        <div><div class="pc-field-label">面积/人数</div><div class="pc-field-value mono">${d.size}</div></div>
+        <div><div class="pc-field-label">委托日期</div><div class="pc-field-value mono">${d.date}</div></div>
+        <div><div class="pc-field-label">Fee</div><div class="pc-field-value mono">${d.fee}</div></div>
+      </div>
+      <div class="pc-broker">
+        <div class="broker-avatar" style="background:${color}">${d.broker[0]}</div>
+        <div>
+          <div class="broker-name">${d.broker}</div>
+          <div class="broker-email">${d.email}</div>
+        </div>
+      </div>
+      <div class="pc-status-text">${d.statusText}</div>
+    </div>`;
+  });
+}
+
+renderCards('all');
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCards(btn.dataset.f);
+  });
+});
+</script>
+
+</body>
+</html>
